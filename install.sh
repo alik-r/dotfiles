@@ -164,6 +164,7 @@ link() { # link <source in repo> <target>
 link nvim "$HOME/.config/nvim"
 link tmux/tmux.conf "$HOME/.config/tmux/tmux.conf"
 link bin/tmux-sessionizer "$BIN/tmux-sessionizer"
+link bin/tmux-weather "$BIN/tmux-weather"
 
 # Shell: one source line in ~/.bashrc, everything else lives in the repo.
 SRC_LINE="[ -f \"$DOTFILES/shell/bashrc\" ] && . \"$DOTFILES/shell/bashrc\""

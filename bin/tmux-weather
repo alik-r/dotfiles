@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Weather for the tmux status bar, from wttr.in. Prints the cached value at once and
+# refreshes it in the background, so tmux never waits on the network.
+# Refreshed every 30 min; failures retry after 5 min; values older than 2 h are hidden.
+#   Location: $TMUX_WEATHER_LOCATION (e.g. "Baku"); unset = guessed from your IP,
+#   which on a server is the server's location.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/tmux-weather"
+try="$cache.try" # mtime = last attempt
+loc="${TMUX_WEATHER_LOCATION:-}"
+
+newer_than() { [[ -s $1 || $1 == "$try" ]] && [[ -n $(find "$1" -mmin "-$2" 2>/dev/null) ]]; }
+
+if ! newer_than "$cache" 30 && ! newer_than "$try" 5; then
+  mkdir -p "$(dirname "$cache")"
+  touch "$try"
+  (
+    out=$(curl -fsS --max-time 10 "https://wttr.in/${loc// /+}?format=%c%t&m") || exit
+    [[ $out == *°* && ${#out} -lt 30 ]] || exit # skip error pages ("location not found", ...)
+    out=${out//+/}
+    out=${out//✨/} # wttr.in's "unknown condition" icon
+    read -r out <<<"$(tr -s ' ' <<<"$out")"
+    printf '%s' "$out" >"$cache.$$" && mv "$cache.$$" "$cache"
+  ) >/dev/null 2>&1 &
+fi
+
+if newer_than "$cache" 120; then cat "$cache"; fi

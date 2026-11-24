@@ -30,7 +30,8 @@ installs them with `apt` (asks for sudo). Re-running is safe; bump versions at t
 | `nvim/nvim-pack-lock.json` | | pinned plugin versions (commit it) |
 | `tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | prefix `Ctrl+a` |
 | `bin/tmux-sessionizer` | `~/.local/bin/` | fuzzy project → tmux session |
-| `shell/bashrc` | sourced from `~/.bashrc` | PATH, `EDITOR=nvim`, fzf keys, aliases |
+| `bin/tmux-weather` | `~/.local/bin/` | weather in the tmux bar (wttr.in, cached 30 min; set `TMUX_WEATHER_LOCATION`) |
+| `shell/bashrc` | sourced from `~/.bashrc` | PATH, `EDITOR=nvim`, history size, bat theme, weather location, fzf keys, aliases |
 
 Installed tools: nvim, ripgrep, fd, fzf, lazygit, tree-sitter CLI, Node.js (npm, for Mason), bat
 (`cat` is aliased to `bat --paging never`; `\cat` for the real one).
