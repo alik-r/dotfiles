@@ -4,7 +4,7 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 
 export EDITOR=nvim
 export VISUAL=nvim
-export TMUX_WEATHER_LOCATION="Baku"   # tmux bar weather (bin/tmux-weather)
+export TMUX_WEATHER_LOCATION="Baku,AZ"   # tmux bar weather; plain "Baku" is a village in Nepal on wttr.in
 export BAT_THEME=gruvbox-dark         # match the Neovim theme
 
 # twice the Ubuntu defaults
