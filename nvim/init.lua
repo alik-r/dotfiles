@@ -249,6 +249,15 @@ do
     group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
     callback = function() vim.hl.on_yank() end,
   })
+
+  -- Reload files changed outside nvim
+  --  Checks on buffer/split switch and after a short cursor pause; tmux focus events cover
+  --  switching tmux windows. Buffers with unsaved edits are not overwritten: nvim asks first.
+  vim.api.nvim_create_autocmd({ 'BufEnter', 'WinEnter', 'CursorHold' }, {
+    desc = 'Reload files changed on disk',
+    group = vim.api.nvim_create_augroup('custom-autoreload', { clear = true }),
+    command = "if mode() != 'c' | checktime | endif",
+  })
 end
 
 -- ============================================================
