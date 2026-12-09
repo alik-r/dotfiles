@@ -6,6 +6,7 @@ export EDITOR=nvim
 export VISUAL=nvim
 export TMUX_WEATHER_LOCATION="Baku,AZ"   # tmux bar weather; plain "Baku" is a village in Nepal on wttr.in
 export BAT_THEME=gruvbox-dark         # match the Neovim theme
+export BAT_STYLE=plain                # no line numbers, header or grid (cat-like)
 
 # twice the Ubuntu defaults
 HISTSIZE=2000
