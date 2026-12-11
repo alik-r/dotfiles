@@ -26,14 +26,14 @@ installs them with `apt` (asks for sudo). Re-running is safe; bump versions at t
 | Path | Linked to | What |
 |---|---|---|
 | `nvim/` | `~/.config/nvim` | [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (base commit `8e35dbe`) + changes marked `[dotfiles]` |
-| `nvim/lua/custom/` | | custom additions: tmux navigation, lazygit, Ansible filetypes, OSC 52 clipboard, installer bootstrap |
+| `nvim/lua/custom/` | | custom additions: tmux navigation, Neogit, Ansible filetypes, OSC 52 clipboard, installer bootstrap |
 | `nvim/nvim-pack-lock.json` | | pinned plugin versions (commit it) |
 | `tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | prefix `Ctrl+a` |
 | `bin/tmux-sessionizer` | `~/.local/bin/` | fuzzy project → tmux session |
 | `bin/tmux-weather` | `~/.local/bin/` | weather in the tmux bar (wttr.in, cached 30 min; set `TMUX_WEATHER_LOCATION`) |
 | `shell/bashrc` | sourced from `~/.bashrc` | PATH, `EDITOR=nvim`, history size, bat theme, weather location, fzf keys, aliases |
 
-Installed tools: nvim, ripgrep, fd, fzf, lazygit, tree-sitter CLI, Node.js (npm, for Mason), bat
+Installed tools: nvim, ripgrep, fd, fzf, tree-sitter CLI, Node.js (npm, for Mason), bat
 (`cat` is aliased to `bat --paging never`; `\cat` for the real one).
 LSPs/formatters via Mason (`:Mason`): gopls, terraformls, yamlls (+SchemaStore), ansiblels
 (+ansible-lint, ansible-core), bashls (+shellcheck), lua_ls, goimports, shfmt, stylua.

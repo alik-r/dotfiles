@@ -41,7 +41,6 @@ After a disconnect or closing the terminal: `tmux attach`.
 | `prefix H/J/K/L` | resize the current pane |
 | `prefix z` | zoom the current pane |
 | `prefix x` | close the current pane |
-| `prefix g` | lazygit |
 | `prefix [` | scroll and copy mode (`v` select, `y` copy) |
 | `prefix d` | detach |
 | `prefix Ctrl+l` | clear the shell (plain `Ctrl+l` moves between panes) |
@@ -66,7 +65,7 @@ After a disconnect or closing the terminal: `tmux attach`.
 | Problems panel | `Space s d`, next/prev `]d` / `[d` |
 | Format | `Space f` (auto on save: Go, Terraform, Lua) |
 | Completion | `Ctrl+n/p` select, `Ctrl+y` accept, `Ctrl+Space` open |
-| Source control | `Space g g` (lazygit), `Space g s` changed files |
+| Source control | `Space g g` (Neogit, `?` for keys), `Space g d` side-by-side diff, `Space g s` changed files |
 | GitLens blame | `Space h b` line, `Space g b` file, `Space t b` inline toggle |
 | Next/prev change | `]c` / `[c`; stage/reset hunk `Space h s` / `Space h r`; preview `Space h p` |
 | Command palette | `Space s c`; all keymaps `Space s k` |

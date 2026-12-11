@@ -20,7 +20,6 @@ NVIM_VERSION=0.12.6
 RG_VERSION=15.2.0
 FD_VERSION=10.5.0
 FZF_VERSION=0.74.5
-LAZYGIT_VERSION=0.66.2
 TREESITTER_VERSION=0.27.1
 NODE_VERSION=26.13.1 # LTS; Mason needs npm for yamlls, bashls, ansiblels
 BAT_VERSION=0.26.1
@@ -108,14 +107,6 @@ if [[ "$(fzf --version 2>/dev/null | cut -d' ' -f1)" != "$FZF_VERSION" ]]; then
   fetch "https://github.com/junegunn/fzf/releases/download/v$FZF_VERSION/fzf-$FZF_VERSION-linux_$a.tar.gz" "$TMP/fzf.tgz"
   tar -xzf "$TMP/fzf.tgz" -C "$TMP"
   install -m 755 "$TMP/fzf" "$BIN/fzf"
-fi
-
-# lazygit
-if [[ "$(lazygit --version 2>/dev/null)" != *"version=$LAZYGIT_VERSION,"* ]]; then
-  info "Installing lazygit $LAZYGIT_VERSION"
-  fetch "https://github.com/jesseduffield/lazygit/releases/download/v$LAZYGIT_VERSION/lazygit_${LAZYGIT_VERSION}_linux_$ARCH.tar.gz" "$TMP/lg.tgz"
-  tar -xzf "$TMP/lg.tgz" -C "$TMP" lazygit
-  install -m 755 "$TMP/lazygit" "$BIN/lazygit"
 fi
 
 # tree-sitter CLI (nvim-treesitter `main` compiles parsers with it)
