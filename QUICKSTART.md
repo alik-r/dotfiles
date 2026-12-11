@@ -20,6 +20,11 @@ curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | b
 ```
 Then restart Windows Terminal.
 
+**Server hosts** (CLI tools, tmux and shell only; no sudo, no Neovim plugins):
+```bash
+curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --minimal
+```
+
 ## Daily use
 
 ```bash
@@ -68,6 +73,7 @@ After a disconnect or closing the terminal: `tmux attach`.
 | Source control | `Space g g` (Neogit, `?` for keys), `Space g d` side-by-side diff, `Space g s` changed files |
 | GitLens blame | `Space h b` line, `Space g b` file, `Space t b` inline toggle |
 | Next/prev change | `]c` / `[c`; stage/reset hunk `Space h s` / `Space h r`; preview `Space h p` |
+| Markdown preview | `Space t m` (toggle rendering in the buffer) |
 | Command palette | `Space s c`; all keymaps `Space s k` |
 | Save / close | `:w` / `:q` |
 

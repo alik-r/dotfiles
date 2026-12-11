@@ -7,6 +7,7 @@
 #
 #   install.sh --font-only   # only the Nerd Font (run on the machine your terminal runs on,
 #                            # e.g. in WSL: installs into Windows + sets Windows Terminal font)
+#   install.sh --minimal     # servers: CLI tools, tmux and shell only.
 #
 # Idempotent: safe to re-run. Installs CLI tools into ~/.local (no root needed),
 # symlinks configs, and backs up anything it would replace.
@@ -23,6 +24,7 @@ FZF_VERSION=0.74.5
 TREESITTER_VERSION=0.27.1
 NODE_VERSION=26.13.1 # LTS; Mason needs npm for yamlls, bashls, ansiblels
 BAT_VERSION=0.26.1
+YQ_VERSION=4.54.3
 
 BIN="$HOME/.local/bin"
 OPT="$HOME/.local/opt"
@@ -39,9 +41,13 @@ if [[ ! -f "$DOTFILES/install.sh" ]]; then
   exec bash "$DOTFILES/install.sh" "$@"
 fi
 
-if [[ "${1:-}" == --font-only ]]; then
-  exec bash "$DOTFILES/scripts/nerd-font.sh"
-fi
+MINIMAL=0
+case "${1:-}" in
+  "") ;;
+  --font-only) exec bash "$DOTFILES/scripts/nerd-font.sh" ;;
+  --minimal) MINIMAL=1 ;;
+  *) warn "Unknown option: $1 (use --minimal or --font-only)"; exit 1 ;; # a typo must not run a full install
+esac
 
 case "$(uname -m)" in
   x86_64 | amd64) ARCH=x86_64 ;;
@@ -59,10 +65,14 @@ fetch() { curl -fsSL --retry 3 -o "$2" "$1"; }
 # --- system packages (only if missing; needs sudo) ----------------------------
 # unzip: Mason extracts several LSPs from .zip; make+gcc: telescope-fzf-native,
 # treesitter parsers.
+pkgs=(git curl tmux unzip make gcc)
+((MINIMAL)) && pkgs=(git curl tmux)
 missing=()
-for p in git curl tmux unzip make gcc; do have "$p" || missing+=("$p"); done
+for p in "${pkgs[@]}"; do have "$p" || missing+=("$p"); done
 if ((${#missing[@]})); then
-  if have apt-get && { sudo -n true 2>/dev/null || [[ -t 0 ]]; }; then
+  if ((MINIMAL)); then
+    warn "Missing: ${missing[*]} (--minimal never uses apt/sudo; install them yourself if needed)"
+  elif have apt-get && { sudo -n true 2>/dev/null || [[ -t 0 ]]; }; then
     info "Installing system packages: ${missing[*]}"
     sudo apt-get update -qq
     sudo apt-get install -y "${missing[@]}"
@@ -110,7 +120,7 @@ if [[ "$(fzf --version 2>/dev/null | cut -d' ' -f1)" != "$FZF_VERSION" ]]; then
 fi
 
 # tree-sitter CLI (nvim-treesitter `main` compiles parsers with it)
-if [[ "$(tree-sitter --version 2>/dev/null)" != "tree-sitter $TREESITTER_VERSION"* ]]; then
+if ((!MINIMAL)) && [[ "$(tree-sitter --version 2>/dev/null)" != "tree-sitter $TREESITTER_VERSION"* ]]; then
   info "Installing tree-sitter CLI $TREESITTER_VERSION"
   a=$([[ $ARCH == arm64 ]] && echo arm64 || echo x64)
   fetch "https://github.com/tree-sitter/tree-sitter/releases/download/v$TREESITTER_VERSION/tree-sitter-linux-$a.gz" "$TMP/ts.gz"
@@ -119,7 +129,7 @@ if [[ "$(tree-sitter --version 2>/dev/null)" != "tree-sitter $TREESITTER_VERSION
 fi
 
 # Node.js (npm: Mason installs yaml-, bash- and ansible-language-server with it)
-if [[ "$(node --version 2>/dev/null)" != "v$NODE_VERSION" ]]; then
+if ((!MINIMAL)) && [[ "$(node --version 2>/dev/null)" != "v$NODE_VERSION" ]]; then
   info "Installing Node.js $NODE_VERSION"
   a=$([[ $ARCH == arm64 ]] && echo arm64 || echo x64)
   fetch "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-$a.tar.gz" "$TMP/node.tgz"
@@ -138,6 +148,14 @@ if [[ "$(bat --version 2>/dev/null)" != "bat $BAT_VERSION"* ]]; then
   install -m 755 "$TMP/bat-v$BAT_VERSION-$a-unknown-linux-musl/bat" "$BIN/bat"
 fi
 
+# yq (jq for YAML: Ansible, Kubernetes, compose files)
+if [[ "$(yq --version 2>/dev/null)" != *"version v$YQ_VERSION" ]]; then
+  info "Installing yq $YQ_VERSION"
+  a=$([[ $ARCH == arm64 ]] && echo arm64 || echo amd64)
+  fetch "https://github.com/mikefarah/yq/releases/download/v$YQ_VERSION/yq_linux_$a" "$TMP/yq"
+  install -m 755 "$TMP/yq" "$BIN/yq"
+fi
+
 # --- symlink configs ----------------------------------------------------------
 link() { # link <source in repo> <target>
   local src="$DOTFILES/$1" dst="$2"
@@ -152,10 +170,10 @@ link() { # link <source in repo> <target>
   info "Linked $dst"
 }
 
-link nvim "$HOME/.config/nvim"
+((MINIMAL)) || link nvim "$HOME/.config/nvim" # minimal: plain nvim, no plugin downloads
 link tmux/tmux.conf "$HOME/.config/tmux/tmux.conf"
 link bin/tmux-sessionizer "$BIN/tmux-sessionizer"
-link bin/tmux-weather "$BIN/tmux-weather"
+((MINIMAL)) || link bin/tmux-weather "$BIN/tmux-weather" # unlinked = no weather in the bar
 
 # Shell: one source line in ~/.bashrc, everything else lives in the repo.
 SRC_LINE="[ -f \"$DOTFILES/shell/bashrc\" ] && . \"$DOTFILES/shell/bashrc\""
@@ -165,12 +183,12 @@ if ! grep -qF "$DOTFILES/shell/bashrc" "$HOME/.bashrc" 2>/dev/null; then
 fi
 
 # --- Neovim plugins, parsers, LSPs (headless) ---------------------------------
-if [[ "${SKIP_NVIM_BOOTSTRAP:-}" != 1 ]]; then
+if ((!MINIMAL)) && [[ "${SKIP_NVIM_BOOTSTRAP:-}" != 1 ]]; then
   info "Installing Neovim plugins, treesitter parsers and LSP servers (first run takes a few minutes)"
   NVIM_BOOTSTRAP=1 nvim --headless -c 'lua require("custom.bootstrap").run()' -c 'qa' 2>&1 | sed 's/^/    /' || warn "Neovim bootstrap reported errors; open nvim and run :checkhealth"
 fi
 
 # --- Nerd Font (where the terminal runs; skipped on SSH servers) ------------------
-bash "$DOTFILES/scripts/nerd-font.sh" || warn "Nerd Font install failed; retry with: install.sh --font-only"
+((MINIMAL)) || bash "$DOTFILES/scripts/nerd-font.sh" || warn "Nerd Font install failed; retry with: install.sh --font-only"
 
 info "Done. Open a new shell (or: source ~/.bashrc), then run: tmux"

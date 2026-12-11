@@ -10,7 +10,8 @@ git clone https://github.com/alik-r/dotfiles ~/dotfiles && ~/dotfiles/install.sh
 
 No root needed: tools go into `~/.local`. If `git curl tmux unzip make gcc` are missing it
 installs them with `apt` (asks for sudo). Re-running is safe; bump versions at the top of
-`install.sh` to upgrade.
+`install.sh` to upgrade. On servers use `install.sh --minimal`: no apt/sudo, Node, tree-sitter CLI,
+Neovim config or Nerd Font.
 
 **Font (client side):** icons need a Nerd Font on the machine your *terminal* runs on.
 `install.sh` handles it automatically (`scripts/nerd-font.sh`):
@@ -33,8 +34,8 @@ installs them with `apt` (asks for sudo). Re-running is safe; bump versions at t
 | `bin/tmux-weather` | `~/.local/bin/` | weather in the tmux bar (wttr.in, cached 30 min; set `TMUX_WEATHER_LOCATION`) |
 | `shell/bashrc` | sourced from `~/.bashrc` | PATH, `EDITOR=nvim`, history size, bat theme, weather location, fzf keys, aliases |
 
-Installed tools: nvim, ripgrep, fd, fzf, tree-sitter CLI, Node.js (npm, for Mason), bat
-(`cat` is aliased to `bat --paging never`; `\cat` for the real one).
+Installed tools: nvim, ripgrep, fd, fzf, tree-sitter CLI, Node.js (npm, for Mason), bat, yq.
+`yq` reads YAML and JSON; `jyq` is `yq` for piped JSON (`kubectl ... -o json | jyq '.items[].metadata.name'`).
 LSPs/formatters via Mason (`:Mason`): gopls, terraformls, yamlls (+SchemaStore), ansiblels
 (+ansible-lint, ansible-core), bashls (+shellcheck), lua_ls, goimports, shfmt, stylua.
 

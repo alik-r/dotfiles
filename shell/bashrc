@@ -21,4 +21,5 @@ fi
 
 alias v=nvim
 alias t=tmux-sessionizer   # pick a project -> tmux session
+alias jyq='yq -p json -o json'   # yq for piped JSON
 command -v bat >/dev/null && alias cat='bat --paging never'   # plain cat: \cat
