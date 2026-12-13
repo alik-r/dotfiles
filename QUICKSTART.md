@@ -80,5 +80,6 @@ After a disconnect or closing the terminal: `tmux attach`.
 ## Maintenance
 
 - Update plugins: `:lua vim.pack.update()`, press `:w` to confirm, then commit `nvim/nvim-pack-lock.json`.
+- Sync another machine: `git pull && ./install.sh` moves plugins to the lockfile's revisions.
 - Language servers and tools: `:Mason`.
 - Something broken: `:checkhealth`.
