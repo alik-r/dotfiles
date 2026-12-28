@@ -21,6 +21,7 @@ fi
 alias v=nvim
 alias t=tmux-sessionizer   # pick a project -> tmux session
 alias jyq='yq -p json -o json'   # yq for piped JSON
+export PONYTAIL_HIDE_STATUS=1   # Pi: no extra status line for ponytail (it stays on)
 # One-off question to Pi, not saved, can't run commands: ask "how to ...?"  or  df -h | ask "is this ok?"
 command -v pi >/dev/null && ask() { pi -p --no-session --no-tools ${*:+"$*"} | bat -l md --paging never; }
 command -v bat >/dev/null && alias cat='bat --paging never'   # plain cat: \cat

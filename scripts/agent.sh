@@ -25,9 +25,9 @@ if [[ "$("$BIN/pi" --version 2>/dev/null)" != "$PI_VERSION" ]]; then
   ln -sfn "$PREFIX/bin/pi" "$BIN/pi"
 fi
 
-mkdir -p "$CONF/extensions"
+mkdir -p "$CONF/extensions" "$CONF/themes"
 chmod 700 "$CONF" # holds auth.json
-for f in models.json AGENTS.md i-have-adhd.json extensions/permission-gate.ts; do
+for f in models.json AGENTS.md i-have-adhd.json extensions/permission-gate.ts themes/gruvbox-material.json; do
   src="$DOTFILES/agent/$f" dst="$CONF/$f"
   [[ "$(readlink "$dst" || true)" == "$src" ]] && continue
   if [[ -e "$dst" || -L "$dst" ]]; then

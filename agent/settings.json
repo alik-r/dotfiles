@@ -1,5 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "theme": "gruvbox-material",
+  "terminal": { "trueColor": true },
   "defaultProvider": "openrouter",
   "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
   "enabledModels": [
