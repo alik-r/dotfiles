@@ -25,6 +25,12 @@ Then restart Windows Terminal.
 curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --minimal
 ```
 
+**Pi coding agent** (after a full install; then run `pi` and `/login openrouter`):
+```bash
+~/dotfiles/install.sh --agent
+```
+One-off questions from the shell: `ask "how to create a user in ubuntu?"` or `df -h | ask "is this ok?"`.
+
 ## Daily use
 
 ```bash

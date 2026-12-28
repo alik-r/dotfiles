@@ -8,6 +8,7 @@
 #   install.sh --font-only   # only the Nerd Font (run on the machine your terminal runs on,
 #                            # e.g. in WSL: installs into Windows + sets Windows Terminal font)
 #   install.sh --minimal     # servers: CLI tools, tmux and shell only.
+#   install.sh --agent       # only the Pi coding agent (run after a full install)
 #
 # Idempotent: safe to re-run. Installs CLI tools into ~/.local (no root needed),
 # symlinks configs, and backs up anything it would replace.
@@ -45,8 +46,9 @@ MINIMAL=0
 case "${1:-}" in
   "") ;;
   --font-only) exec bash "$DOTFILES/scripts/nerd-font.sh" ;;
+  --agent) exec bash "$DOTFILES/scripts/agent.sh" ;;
   --minimal) MINIMAL=1 ;;
-  *) warn "Unknown option: $1 (use --minimal or --font-only)"; exit 1 ;; # a typo must not run a full install
+  *) warn "Unknown option: $1 (use --minimal, --agent or --font-only)"; exit 1 ;; # a typo must not run a full install
 esac
 
 case "$(uname -m)" in
