@@ -29,6 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | b
 ```bash
 ~/dotfiles/install.sh --agent
 ```
+Subagents are off by default (they cost tokens on every request): `/subagents-toggle` switches them in any session.
 One-off questions from the shell: `ask "how to create a user in ubuntu?"` or `df -h | ask "is this ok?"`.
 
 ## Daily use

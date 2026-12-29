@@ -27,7 +27,7 @@ fi
 
 mkdir -p "$CONF/extensions" "$CONF/themes"
 chmod 700 "$CONF" # holds auth.json
-for f in models.json AGENTS.md i-have-adhd.json extensions/permission-gate.ts themes/gruvbox-material.json; do
+for f in models.json AGENTS.md i-have-adhd.json extensions/permission-gate.ts extensions/subagents-toggle.ts themes/gruvbox-material.json; do
   src="$DOTFILES/agent/$f" dst="$CONF/$f"
   [[ "$(readlink "$dst" || true)" == "$src" ]] && continue
   if [[ -e "$dst" || -L "$dst" ]]; then
@@ -50,11 +50,10 @@ fs.writeFileSync(dst, JSON.stringify(merged, null, 2) + "\n");
 JS
 
 info "Installing Pi plugins"
-# Any start installs what settings.json lists, but Pi only warns when a plugin fails.
+# Any start installs what settings.json lists, but Pi exits 0 when a plugin fails to install or load.
 out=$(cd "$HOME" && pi --list-models </dev/null 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }
-if [[ "$out" == *"failed to install"* ]]; then
-  grep -E "npm error|failed to install" <<<"$out" >&2
-  warn "A plugin is missing (maybe the safety net). Fix this before using Pi."
+if grep -Ei "npm error|failed to (install|load extension)" <<<"$out" >&2; then
+  warn "A plugin is not working (maybe the safety net). Fix this before using Pi."
   exit 1
 fi
 
