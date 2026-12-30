@@ -63,7 +63,7 @@ if ((need)); then
     reg.exe add 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\Fonts' \
       /v "${f%.ttf} (TrueType)" /t REG_SZ /d "$(wslpath -w "$fontdir/$f")" /f >/dev/null
   done
-  info "Installed '$FACE' into Windows (per-user)"
+  info "Installed '$FACE' into Windows (per-user) - restart Windows Terminal to use it"
 else
   info "Nerd Font already installed in Windows"
 fi
@@ -94,11 +94,10 @@ font["face"] = face
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(data, fh, indent=4, ensure_ascii=False)
     fh.write("\n")
-print(f"==> Windows Terminal default font set to '{face}' (backup: settings.json.bak-dotfiles)")
+print(f"==> Windows Terminal default font set to '{face}' (backup: settings.json.bak-dotfiles) - restart it")
 overrides = [p.get("name", "?") for p in profiles.get("list", []) if p.get("font", {}).get("face") not in (None, face)]
 if overrides:
     print(f"!!  These profiles set their own font and will not change: {', '.join(overrides)}")
 PY
 done
 ((found)) || info "Windows Terminal settings not found - in your terminal, select font '$FACE'"
-info "Restart Windows Terminal to pick up the new font"

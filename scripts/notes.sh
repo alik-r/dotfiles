@@ -37,4 +37,3 @@ if [[ "$(chafa --version 2>/dev/null | head -1)" != *"$CHAFA_VERSION" ]]; then
 fi
 
 ln -sfn "$DOTFILES/bin/note" "$BIN/note"
-info "Done. Open a new shell, then run: note   (downloads the vault; needs your GitHub SSH key)"

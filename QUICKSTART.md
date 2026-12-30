@@ -25,7 +25,7 @@ Then restart Windows Terminal.
 curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --minimal
 ```
 
-**Pi coding agent** (then run `pi` and `/login openrouter`):
+**Pi coding agent** (then run `pi` and `/login`):
 ```bash
 ~/dotfiles/install.sh --agent
 ```

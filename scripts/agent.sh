@@ -56,5 +56,3 @@ if grep -Ei "npm error|failed to (install|load extension)" <<<"$out" >&2; then
   warn "A plugin is not working (maybe the safety net). Fix this before using Pi."
   exit 1
 fi
-
-info "Done. Run pi, then /login openrouter (the key stays in $CONF/auth.json)"

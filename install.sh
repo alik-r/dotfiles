@@ -33,7 +33,8 @@ BIN="$HOME/.local/bin"
 OPT="$HOME/.local/opt"
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m!!\033[0m  %s\n' "$*" >&2; }
+WARNED=
+warn() { WARNED=1; printf '\033[1;33m!!\033[0m  %s\n' "$*" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # --- bootstrap: when piped from curl, clone the repo first --------------------
@@ -66,7 +67,16 @@ addons() {
 }
 # Add-ons need the full install: run it first if this machine doesn't have it (it links ~/.config/nvim).
 [[ "$(readlink "$HOME/.config/nvim" || true)" == "$DOTFILES/nvim" ]] || FULL=1
-if ((!FULL)); then addons; exit; fi
+
+summary() {
+  local row='  %-7s %-14s %s\n'
+  printf '\n'
+  info "Finished"
+  if ((FULL)); then printf "$row" base "$( ((WARNED)) && echo "see !! above" || echo ready)" "open a new shell, then run: t"; fi
+  if ((AGENT)); then printf "$row" pi "$(pi --version 2>/dev/null)" "run: pi, then /login"; fi
+  if ((NOTES)); then printf "$row" notes ready "run: note"; fi
+}
+if ((!FULL)); then addons; summary; exit; fi
 
 case "$(uname -m)" in
   x86_64 | amd64) ARCH=x86_64 ;;
@@ -204,12 +214,11 @@ fi
 # --- Neovim plugins, parsers, LSPs (headless) ---------------------------------
 if ((!MINIMAL)) && [[ "${SKIP_NVIM_BOOTSTRAP:-}" != 1 ]]; then
   info "Installing Neovim plugins, treesitter parsers and LSP servers (first run takes a few minutes)"
-  NVIM_BOOTSTRAP=1 nvim --headless -c 'lua require("custom.bootstrap").run()' -c 'qa' 2>&1 | sed 's/^/    /' || warn "Neovim bootstrap reported errors; open nvim and run :checkhealth"
+  NVIM_BOOTSTRAP=1 nvim --headless -c 'lua require("custom.bootstrap").run()' -c 'qa' 2>&1 | awk '{ print "    " $0 }' || warn "Neovim bootstrap reported errors; open nvim and run :checkhealth"
 fi
 
 # --- Nerd Font (where the terminal runs; skipped on SSH servers) ------------------
 ((MINIMAL)) || bash "$DOTFILES/scripts/nerd-font.sh" || warn "Nerd Font install failed; retry with: install.sh --font-only"
 
 addons
-
-info "Done. Open a new shell (or: source ~/.bashrc), then run: tmux"
+summary
