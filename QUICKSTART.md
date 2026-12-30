@@ -25,7 +25,7 @@ Then restart Windows Terminal.
 curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --minimal
 ```
 
-**Pi coding agent** (after a full install; then run `pi` and `/login openrouter`):
+**Pi coding agent** (then run `pi` and `/login openrouter`):
 ```bash
 ~/dotfiles/install.sh --agent
 ```
@@ -39,6 +39,19 @@ t                     # pick a project under ~ -> session with nvim and a shell 
 t ~/path/to/project   # open any other folder directly
 ```
 After a disconnect or closing the terminal: `tmux attach`.
+
+## Notes
+
+Install with `~/dotfiles/install.sh --notes`.
+
+```bash
+note                  # pick a note
+note lsm tree         # open it, or create it
+note -a some idea     # quick line into inbox.md
+note sync             # commit, pull, push (also runs when you open and close a note)
+```
+In a note: `[[` completes links, `Enter` follows one, `Ctrl+o` goes back, `Space n b` backlinks,
+`Space n i` shows the image on the line, `Space n p` pastes one.
 
 ## tmux (prefix = `Ctrl+a`)
 

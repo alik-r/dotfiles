@@ -4,6 +4,7 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$P
 
 export EDITOR=nvim
 export VISUAL=nvim
+export NOTES_DIR="${NOTES_DIR:-$HOME/obsidian}"   # notes vault: bin/note, nvim and Claude read this
 export BAT_THEME=gruvbox-dark         # match the Neovim theme
 export BAT_STYLE=plain                # no line numbers, header or grid (cat-like)
 

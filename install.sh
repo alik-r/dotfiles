@@ -8,7 +8,9 @@
 #   install.sh --font-only   # only the Nerd Font (run on the machine your terminal runs on,
 #                            # e.g. in WSL: installs into Windows + sets Windows Terminal font)
 #   install.sh --minimal     # servers: CLI tools, tmux and shell only.
-#   install.sh --agent       # only the Pi coding agent (run after a full install)
+#   install.sh --agent       # add the Pi coding agent   } can be combined; each runs the
+#   install.sh --notes       # add the notes setup       } full install first if it's missing
+#   install.sh --all         # full install + both add-ons
 #
 # Idempotent: safe to re-run. Installs CLI tools into ~/.local (no root needed),
 # symlinks configs, and backs up anything it would replace.
@@ -42,14 +44,29 @@ if [[ ! -f "$DOTFILES/install.sh" ]]; then
   exec bash "$DOTFILES/install.sh" "$@"
 fi
 
-MINIMAL=0
-case "${1:-}" in
-  "") ;;
-  --font-only) exec bash "$DOTFILES/scripts/nerd-font.sh" ;;
-  --agent) exec bash "$DOTFILES/scripts/agent.sh" ;;
-  --minimal) MINIMAL=1 ;;
-  *) warn "Unknown option: $1 (use --minimal, --agent or --font-only)"; exit 1 ;; # a typo must not run a full install
-esac
+MINIMAL=0 FULL=0 AGENT=0 NOTES=0
+(($#)) || FULL=1
+for arg in "$@"; do
+  case "$arg" in
+    --font-only)
+      (($# == 1)) || { warn "--font-only can't be combined with other options"; exit 1; }
+      exec bash "$DOTFILES/scripts/nerd-font.sh" ;;
+    --minimal) MINIMAL=1 FULL=1 ;;
+    --agent) AGENT=1 ;;
+    --notes) NOTES=1 ;;
+    --all) FULL=1 AGENT=1 NOTES=1 ;;
+    *) warn "Unknown option: $arg (use --minimal, --agent, --notes, --all or --font-only)"; exit 1 ;; # a typo must not run a full install
+  esac
+done
+if ((MINIMAL && (AGENT || NOTES))); then warn "--minimal can't be combined with --agent, --notes or --all"; exit 1; fi
+
+addons() {
+  if ((AGENT)); then bash "$DOTFILES/scripts/agent.sh"; fi
+  if ((NOTES)); then bash "$DOTFILES/scripts/notes.sh"; fi
+}
+# Add-ons need the full install: run it first if this machine doesn't have it (it links ~/.config/nvim).
+[[ "$(readlink "$HOME/.config/nvim" || true)" == "$DOTFILES/nvim" ]] || FULL=1
+if ((!FULL)); then addons; exit; fi
 
 case "$(uname -m)" in
   x86_64 | amd64) ARCH=x86_64 ;;
@@ -192,5 +209,7 @@ fi
 
 # --- Nerd Font (where the terminal runs; skipped on SSH servers) ------------------
 ((MINIMAL)) || bash "$DOTFILES/scripts/nerd-font.sh" || warn "Nerd Font install failed; retry with: install.sh --font-only"
+
+addons
 
 info "Done. Open a new shell (or: source ~/.bashrc), then run: tmux"

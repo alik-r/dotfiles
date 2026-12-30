@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Notes vault in the terminal: opens nvim, syncs with git before and after.
+#   note                 # pick a note with fzf
+#   note lsm tree        # open that note, or pick a match, or create it
+#   note -a some idea    # add a line to inbox.md
+#   note sync            # commit, pull, push
+# Vault: $NOTES_DIR (set in shell/bashrc), cloned on first use.
+set -euo pipefail
+
+{ # read the whole script before running, so updating it while a note is open is safe
+
+: "${NOTES_DIR:?is not set. Open a new terminal, or run: source ~/.bashrc}"
+# Keep the GitHub connection open for 10 minutes: syncs take ~1 s instead of ~3. ServerAlive drops it if the network dies.
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o ConnectTimeout=5 -o ControlMaster=auto -o ControlPath=~/.ssh/note-%C -o ControlPersist=10m -o ServerAliveInterval=5 -o ServerAliveCountMax=2}"
+
+fail() { echo "note: $*" >&2; return 1; }
+
+case "${1:-}" in -h | --help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit ;; esac
+
+[[ -d "$NOTES_DIR/.git" ]] || git clone "${NOTES_REPO:-git@github.com:alik-r/obsidian.git}" "$NOTES_DIR"
+cd "$NOTES_DIR"
+
+# The Claude skill lives in the vault; link it so it works in every project.
+skill="$HOME/.claude/skills/notes"
+if [[ -d "$HOME/.claude" && ! -e "$skill" ]]; then
+  mkdir -p "${skill%/*}"
+  ln -sfn "$NOTES_DIR/.claude/skills/notes" "$skill"
+fi
+
+sync() {
+  if [[ -d .git/rebase-merge || -d .git/rebase-apply || -f .git/MERGE_HEAD ]]; then
+    fail "a merge is unfinished in $NOTES_DIR; finish it, then run: note sync" || return 1
+  fi
+  git add -A || return 1
+  git diff --cached --quiet || git commit -qm "notes: $(date '+%F %H:%M')" || return 1
+  if ! git pull -q --rebase; then
+    [[ -d .git/rebase-merge ]] || fail "could not sync. Notes are saved on this PC." || return 1
+    git rebase --abort
+    fail "both PCs changed the same lines. Nothing is lost. Fix: cd $NOTES_DIR && git pull --rebase" || return 1
+  fi
+  [[ -z "$(git log '@{u}..' --oneline)" ]] || git push -q || fail "could not push. Notes are saved on this PC."
+}
+
+case "${1:-}" in
+  sync) sync; exit ;;
+  -a)
+    shift
+    [[ $# -gt 0 ]] || { fail "usage: note -a <text>"; exit 1; }
+    [[ -z "$(tail -c1 inbox.md)" ]] || echo >>inbox.md # GitHub's web editor can drop the last newline
+    printf -- '- %s %s\n' "$(date +%F)" "$*" >>inbox.md
+    sync; exit ;;
+  -*) fail "unknown option: $1 (see note --help)"; exit 1 ;;
+esac
+
+sync || true # offline is fine, keep going
+
+title="$(tr -d '/\\:' <<<"$*")"
+new="+ new note: $title"
+file=""
+[[ -z "$title" ]] || file=$(find notes sources -iname "$(sed 's/[][*?]/\\&/g' <<<"$title").md" | head -1)
+if [[ -z "$file" ]]; then
+  all=$(find notes sources inbox.md -name '*.md' | sort)
+  if [[ -z "$title" ]]; then
+    file=$(fzf --prompt 'note> ' --preview 'bat --color=always -l md {}' <<<"$all") || exit 0
+  elif matches=$(fzf --exact --delimiter / --nth -1 --filter "$title" <<<"$all"); then
+    file=$(printf '%s\n' "$matches" "$new" | fzf --prompt 'note> ') || exit 0
+  else
+    file="$new"
+  fi
+fi
+
+draft=""
+if [[ "$file" == "$new" ]]; then
+  file="notes/$title.md"
+  draft=$(<templates/note.md)
+  draft=${draft//'{{date}}'/$(date +%F)}
+  draft=${draft//'{{time}}'/$(date +%H:%M)}
+  draft=${draft//'{{title}}'/"$title"}
+  printf '%s\n' "$draft" >"$file"
+fi
+
+nvim "$file" || true
+# an untouched new note is not worth keeping
+[[ -z "$draft" || ! -f "$file" || "$(<"$file")" != "$draft" ]] || rm "$file"
+sync
+exit
+}

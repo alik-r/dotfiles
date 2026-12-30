@@ -11,7 +11,8 @@ git clone https://github.com/alik-r/dotfiles ~/dotfiles && ~/dotfiles/install.sh
 No root needed: tools go into `~/.local`. If `git curl tmux unzip make gcc` are missing it
 installs them with `apt` (asks for sudo). Re-running is safe; bump versions at the top of
 `install.sh` to upgrade. On servers use `install.sh --minimal`: no apt/sudo, Node, tree-sitter CLI,
-Neovim config or Nerd Font. The [Pi](https://pi.dev) coding agent is opt-in: `install.sh --agent`.
+Neovim config or Nerd Font. The [Pi](https://pi.dev) coding agent and the notes setup are opt-in: `install.sh --agent --notes`,
+or `install.sh --all` for everything. Add-ons run the full install first if it is missing.
 
 **Font (client side):** icons need a Nerd Font on the machine your *terminal* runs on.
 `install.sh` handles it automatically (`scripts/nerd-font.sh`):
@@ -32,6 +33,7 @@ Neovim config or Nerd Font. The [Pi](https://pi.dev) coding agent is opt-in: `in
 | `tmux/tmux.conf` | `~/.config/tmux/tmux.conf` | prefix `Ctrl+a` |
 | `bin/tmux-sessionizer` | `~/.local/bin/` | fuzzy project → tmux session |
 | `bin/tmux-weather` | `~/.local/bin/` | weather in the tmux bar (wttr.in, cached 30 min; set `TMUX_WEATHER_LOCATION`) |
+| `bin/note` | `~/.local/bin/` | notes vault: open, create, sync (`--notes`; clones the private repo on first use) |
 | `agent/` | `~/.pi/agent/` | Pi settings, pinned plugins, OpenRouter routing (no data collection), global rules. `settings.json` is copied, not linked: re-run `--agent` after editing it |
 | `shell/bashrc` | sourced from `~/.bashrc` | PATH, `EDITOR=nvim`, history size, bat theme, weather location, fzf keys, aliases |
 
