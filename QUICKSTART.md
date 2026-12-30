@@ -1,57 +1,48 @@
 # Quick start
 
-## Install
+Install and upgrade: [README.md](README.md). Open a new shell after installing.
+
+## Projects
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash
+t                     # pick a folder under ~: opens a tmux session with nvim and a shell window
+t ~/path/to/project   # open any other folder
+tmux attach           # come back after a disconnect or closing the terminal
 ```
 
-Everything installs into `~/.local` without root, except `git curl tmux unzip make gcc`,
-which are installed with apt if missing. Safe to re-run.
+## Shell
 
-**After installing:**
-```bash
-exec bash    # load aliases and PATH
-```
+- `Ctrl+r` search history, `Ctrl+t` pick a file, `Alt+c` jump to a folder
+- `v` is nvim, `cat` is bat (plain cat: `\cat`)
+- `yq` reads YAML and JSON; `jyq` is for piped JSON: `kubectl get pods -o json | jyq '.items[].metadata.name'`
 
-**Font (on the machine your terminal runs on, e.g. WSL):**
-```bash
-curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --font-only
-```
-Then restart Windows Terminal.
-
-**Server hosts** (CLI tools, tmux and shell only; no sudo, no Neovim plugins):
-```bash
-curl -fsSL https://raw.githubusercontent.com/alik-r/dotfiles/main/install.sh | bash -s -- --minimal
-```
-
-**Pi coding agent** (then run `pi` and `/login`):
-```bash
-~/dotfiles/install.sh --agent
-```
-Subagents are off by default (they cost tokens on every request): `/subagents-toggle` switches them in any session.
-One-off questions from the shell: `ask "how to create a user in ubuntu?"` or `df -h | ask "is this ok?"`.
-
-## Daily use
-
-```bash
-t                     # pick a project under ~ -> session with nvim and a shell window
-t ~/path/to/project   # open any other folder directly
-```
-After a disconnect or closing the terminal: `tmux attach`.
-
-## Notes
-
-Install with `~/dotfiles/install.sh --notes`.
+## Notes (`install.sh --notes`)
 
 ```bash
 note                  # pick a note
 note lsm tree         # open it, or create it
-note -a some idea     # quick line into inbox.md
+note -a some idea     # add a line to inbox.md
 note sync             # commit, pull, push (also runs when you open and close a note)
 ```
-In a note: `[[` completes links, `Enter` follows one, `Ctrl+o` goes back, `Space n b` backlinks,
-`Space n i` shows the image on the line, `Space n p` pastes one.
+
+| In a note | Action |
+|---|---|
+| `[[` | link to a note (completes names) |
+| `Enter` / `Ctrl+o` | follow the link / go back |
+| `Space n b` | backlinks: notes that link here |
+| `Space n i` | show the image on this line (any key closes it) |
+| `Space n p` | paste an image from the clipboard |
+
+- The vault is `$NOTES_DIR` (default `~/obsidian`), downloaded on first use with your GitHub SSH key.
+  Everything in it is pushed, so keep secrets out.
+- Same lines changed on two PCs: `cd $NOTES_DIR && git pull --rebase`, fix the marked lines, `git add -A`,
+  `git rebase --continue` (close the message with `:wq`), `note sync`.
+
+## Pi (`install.sh --agent`)
+
+- First time: run `pi`, then `/login`.
+- `ask "how to create a user in ubuntu?"` or `df -h | ask "is this ok?"`: one-off question, can't run commands.
+- `/subagents-toggle`: turns subagents on or off in this session (off by default, they cost tokens).
 
 ## tmux (prefix = `Ctrl+a`)
 
@@ -97,9 +88,6 @@ In a note: `[[` completes links, `Enter` follows one, `Ctrl+o` goes back, `Space
 | Command palette | `Space s c`; all keymaps `Space s k` |
 | Save / close | `:w` / `:q` |
 
-## Maintenance
+## Something broken
 
-- Update plugins: `:lua vim.pack.update()`, press `:w` to confirm, then commit `nvim/nvim-pack-lock.json`.
-- Sync another machine: `git pull && ./install.sh` moves plugins to the lockfile's revisions.
-- Language servers and tools: `:Mason`.
-- Something broken: `:checkhealth`.
+`:checkhealth` in Neovim, `:Mason` for language servers and tools.
